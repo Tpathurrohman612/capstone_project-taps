@@ -27,6 +27,12 @@ export function IdentitySetupScreen() {
   const [faculty, setFaculty] = useState<Faculty | ''>(
     mode === 'firebase' ? (profile?.faculty ?? '') : (existingEmailAccount?.faculty ?? ''),
   )
+  // Nama diisi dari profil bila sudah ada, lalu dari akun Google sebagai
+  // usulan awal. Yang disimpan tetap nama yang diketik pengguna, karena nama
+  // akun Google sering berupa nama panggilan, bukan nama sesuai data akademik.
+  const [namaLengkap, setNamaLengkap] = useState(
+    profile?.displayName ?? (mode === 'firebase' ? (user?.displayName ?? '') : ''),
+  )
   const [programStudi, setProgramStudi] = useState(profile?.programStudi ?? '')
   const [utDaerah, setUtDaerah] = useState(profile?.utDaerah ?? '')
   const [error, setError] = useState('')
@@ -51,7 +57,7 @@ export function IdentitySetupScreen() {
         email: user.email ?? '',
         nim: normalizedNim,
         faculty: chosenFaculty,
-        ...(user.displayName ? { displayName: user.displayName } : {}),
+        ...(namaLengkap.trim() ? { displayName: namaLengkap.trim() } : {}),
         ...(programStudi.trim() ? { programStudi: programStudi.trim() } : {}),
         ...(utDaerah.trim() ? { utDaerah: utDaerah.trim() } : {}),
       })
@@ -151,7 +157,18 @@ export function IdentitySetupScreen() {
             <span className="text-sm font-medium text-[#12355B]">
               Nama Lengkap <span className="text-[#005BAC]">*</span>
             </span>
-            <input required className={fieldClass} placeholder="Masukkan nama lengkap" />
+            <input
+              required
+              value={namaLengkap}
+              onChange={(event) => {
+                setNamaLengkap(event.target.value)
+                if (error) setError('')
+              }}
+              maxLength={150}
+              autoComplete="name"
+              className={fieldClass}
+              placeholder="Masukkan nama lengkap"
+            />
           </label>
 
           <label className="block">
